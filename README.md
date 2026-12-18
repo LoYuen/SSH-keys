@@ -35,7 +35,7 @@ macOS / Linux：在机器文件夹里打开终端，运行：
 bash <(curl -fsSL https://raw.githubusercontent.com/LoYuen/SSH-keys/main/ssh-keys.sh)
 ```
 
-脚本会先显示将保存到的路径，确认后才生成。生成完打印指纹和公钥，Windows / macOS 会把公钥复制到剪贴板。
+脚本会先显示将保存到的路径，确认后才生成。生成完会自检公私钥是否配对，并打印指纹和公钥。
 
 链接里的 `main` 永远是最新版。想固定版本，把 `main` 换成某个 commit 的完整哈希。
 
