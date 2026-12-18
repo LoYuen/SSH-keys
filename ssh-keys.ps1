@@ -183,21 +183,9 @@ if ($derivedFields -ne $publicFields) {
 $fingerprintLine = & ssh-keygen -lf $publicPath
 $fingerprint = ($fingerprintLine -split '\s+')[1]
 
-$copied = $false
-try {
-    Set-Clipboard -Value $publicLine
-    $copied = $true
-} catch {
-    $copied = $false
-}
-
 Write-Host ''
 Write-Host "已生成: $privatePath"
 Write-Host "指纹: $fingerprint"
-if ($copied) {
-    Write-Host '公钥已复制到剪贴板:'
-} else {
-    Write-Host '公钥:'
-}
+Write-Host '公钥:'
 Write-Host $publicLine
 Write-Host '私钥不要发给任何人，也不要上传。把公钥加到 VPS 后，先新开窗口测通，再关密码登录。'
