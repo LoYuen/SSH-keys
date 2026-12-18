@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
-# ssh-keys.sh - 在自己的电脑上生成 SSH 密钥，存到当前文件夹。
-#
-# 先建一个机器文件夹（例如 DMIT-LAX1），在里面运行：
-#   bash <(curl -fsSL https://raw.githubusercontent.com/LoYuen/SSH-keys/main/ssh-keys.sh)
-#
-# 生成 DMIT-LAX1_ed25519 和 DMIT-LAX1_ed25519.pub（或 mldsa44-ed25519 版）。
-# 无私钥密码，不覆盖已有文件，不联网，不上传。
+# 在当前文件夹生成 SSH 密钥，文件名带文件夹名，如 DMIT-LAX1_ed25519。
+# 用法见 README。只在自己的电脑上运行。
 
 set -u
 
@@ -24,7 +19,7 @@ usage() {
   --type   密钥类型，不填则运行时选择（默认 Ed25519）
   --name   密钥名称，英文、数字、-、_，不填则用文件夹名
   --yes    跳过保存前的确认
-  -h       显示帮助
+    -h, --help  显示帮助
 EOF
 }
 
@@ -105,7 +100,7 @@ if [ "$current_dir" = "/" ] || [ "$current_dir" = "${HOME:-}" ] || [ "$base_name
   die "不要在根目录、主目录或 .ssh 里生成。先建一个机器文件夹，在里面运行。"
 fi
 case "$current_dir" in
-  /etc|/etc/*|/usr|/usr/*|/var|/var/*|/System|/System/*)
+  /etc|/etc/*|/usr|/usr/*|/var|/var/*|/root|/root/*|/System|/System/*|/private/etc|/private/etc/*|/private/var|/private/var/*)
     die "不要在系统目录里生成。先建一个机器文件夹，在里面运行。"
     ;;
 esac
@@ -217,6 +212,7 @@ public_fields=$(awk '{print $1" "$2}' "$public_path")
 
 public_line=$(cat "$public_path")
 fingerprint=$(ssh-keygen -lf "$public_path" 2>/dev/null | awk '{print $2}')
+[ -n "$fingerprint" ] || die "已生成，但读不到指纹，不要使用这把钥匙: $private_path"
 
 printf '\n已生成: %s\n' "$private_path"
 printf '指纹: %s\n' "$fingerprint"
