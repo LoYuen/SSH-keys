@@ -218,23 +218,8 @@ public_fields=$(awk '{print $1" "$2}' "$public_path")
 public_line=$(cat "$public_path")
 fingerprint=$(ssh-keygen -lf "$public_path" 2>/dev/null | awk '{print $2}')
 
-copied=0
-if command -v pbcopy >/dev/null 2>&1; then
-  printf '%s' "$public_line" | pbcopy 2>/dev/null && copied=1
-elif command -v wl-copy >/dev/null 2>&1; then
-  printf '%s' "$public_line" | wl-copy 2>/dev/null && copied=1
-elif command -v xclip >/dev/null 2>&1; then
-  printf '%s' "$public_line" | xclip -selection clipboard 2>/dev/null && copied=1
-elif command -v xsel >/dev/null 2>&1; then
-  printf '%s' "$public_line" | xsel --clipboard --input 2>/dev/null && copied=1
-fi
-
 printf '\n已生成: %s\n' "$private_path"
 printf '指纹: %s\n' "$fingerprint"
-if [ "$copied" -eq 1 ]; then
-  printf '公钥已复制到剪贴板:\n'
-else
-  printf '公钥:\n'
-fi
+printf '公钥:\n'
 printf '%s\n' "$public_line"
 printf '私钥不要发给任何人，也不要上传。把公钥加到 VPS 后，先新开窗口测通，再关密码登录。\n'
