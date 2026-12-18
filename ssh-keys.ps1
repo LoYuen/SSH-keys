@@ -1,8 +1,5 @@
-# ssh-keys.ps1 - 在自己的电脑上生成 SSH 密钥，存到当前文件夹。
-#
-# 先建一个机器文件夹（例如 DMIT-LAX1），在里面打开 PowerShell 运行。
-# 生成 DMIT-LAX1_ed25519 和 DMIT-LAX1_ed25519.pub（或 mldsa44-ed25519 版）。
-# 无私钥密码，不覆盖已有文件，不联网，不上传。
+# 在当前文件夹生成 SSH 密钥，文件名带文件夹名，如 DMIT-LAX1_ed25519。
+# 用法见 README。只在自己的电脑上运行。
 
 [CmdletBinding()]
 param(
@@ -59,7 +56,8 @@ if (($normalizedDir -match '^[A-Za-z]:$') -or (-not $baseName) -or ($baseName -e
 if ($env:USERPROFILE -and ($normalizedDir -eq $env:USERPROFILE.TrimEnd('\'))) {
     Die '不要在用户主目录里生成。先建一个机器文件夹，在里面运行。'
 }
-if ($env:WINDIR -and ($normalizedDir -like "$($env:WINDIR.TrimEnd('\'))*")) {
+$windir = if ($env:WINDIR) { $env:WINDIR.TrimEnd('\') } else { '' }
+if ($windir -and (($normalizedDir -eq $windir) -or $normalizedDir.StartsWith("$windir\", [System.StringComparison]::OrdinalIgnoreCase))) {
     Die '不要在 Windows 系统目录里生成。先建一个机器文件夹，在里面运行。'
 }
 
@@ -98,7 +96,7 @@ if ($Name) {
 }
 
 if ($Type) {
-    $keyType = $Type
+    $keyType = $Type.ToLower()
 } else {
     Write-Host '在自己的电脑上运行，不要在 VPS 上生成私钥。'
     Write-Host ''
@@ -182,6 +180,9 @@ if ($derivedFields -ne $publicFields) {
 
 $fingerprintLine = & ssh-keygen -lf $publicPath
 $fingerprint = ($fingerprintLine -split '\s+')[1]
+if (-not $fingerprint) {
+    Die "已生成，但读不到指纹，不要使用这把钥匙: $privatePath"
+}
 
 Write-Host ''
 Write-Host "已生成: $privatePath"
